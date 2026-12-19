@@ -20,12 +20,10 @@ const EMBERS = [
 ];
 
 const PROFILE_STORAGE_KEY = 'apex-dev-profile-photo';
-const DEFAULT_PORTRAIT = '/profile.jpg';
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
   const isDark = theme === 'dark';
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [photoUrl, setPhotoUrl] = useState<string | null>(() => {
     try {
       return localStorage.getItem(PROFILE_STORAGE_KEY);
@@ -33,8 +31,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
       return null;
     }
   });
-
-  const activePortrait = photoUrl || DEFAULT_PORTRAIT;
 
   useEffect(() => {
     try {
@@ -58,13 +54,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
   return (
     <section
       id="home"
-      onMouseMove={(e) => {
-        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-        const rx = (e.clientX / window.innerWidth - 0.5) * 18;
-        const ry = (e.clientY / window.innerHeight - 0.5) * 14;
-        setParallax({ x: rx, y: ry });
-      }}
-      onMouseLeave={() => setParallax({ x: 0, y: 0 })}
       className="relative min-h-[94vh] pt-28 pb-16 flex flex-col justify-between overflow-hidden bg-[#070708]"
     >
       {/* Primary Animated Background: Interactive LineSpiral matching crimson/orange theme */}
@@ -249,55 +238,83 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme }) => {
               ))}
             </div>
 
-            {/* Levitating Waist-Up Portrait with Seamless Crimson/Orange Rim & Parallax */}
-            <div
-              className="relative z-10 animate-levitate flex flex-col items-center"
-              style={{
-                transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)`,
-                transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-            >
-              {/* Subtle glowing orbital rings behind the portrait */}
+            {/* Levitating Profile Photo or Glowing Silhouette */}
+            <div className="relative z-10 animate-levitate flex flex-col items-center">
               <div
-                className="absolute inset-x-0 top-10 h-64 sm:h-72 rounded-full pointer-events-none"
-                aria-hidden="true"
-                style={{
-                  border: '1px solid rgba(255, 106, 0, 0.28)',
-                  transform: 'rotate(-16deg) scaleX(1.12)',
-                  boxShadow: '0 0 28px rgba(255, 59, 48, 0.2)',
-                }}
-              />
-
-              <div
-                className="relative w-64 h-80 sm:w-80 sm:h-[400px] lg:w-[340px] lg:h-[430px] flex items-end justify-center"
+                className="relative w-60 h-72 sm:w-72 sm:h-80 flex items-end justify-center"
                 style={{
                   filter:
-                    'drop-shadow(0 0 18px rgba(255,59,48,0.42)) drop-shadow(0 0 38px rgba(255,106,0,0.22))',
+                    'drop-shadow(0 0 10px rgba(255,59,48,0.65)) drop-shadow(0 0 28px rgba(255,106,0,0.35))',
                 }}
               >
-                <img
-                  src={activePortrait}
-                  alt="Waist-up studio portrait of Apex Dev"
-                  className="w-full h-full object-cover object-top select-none"
-                  style={{
-                    maskImage:
-                      'radial-gradient(ellipse 76% 84% at 50% 42%, black 52%, transparent 100%), linear-gradient(to bottom, black 72%, transparent 100%)',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 76% 84% at 50% 42%, black 52%, transparent 100%), linear-gradient(to bottom, black 72%, transparent 100%)',
-                    maskComposite: 'intersect',
-                    WebkitMaskComposite: 'source-in',
-                  }}
-                />
-                {/* Soft crimson/orange edge rim glaze */}
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse 68% 72% at 88% 36%, rgba(255, 59, 48, 0.22) 0%, transparent 56%), radial-gradient(ellipse 56% 60% at 14% 48%, rgba(255, 106, 0, 0.16) 0%, transparent 58%)',
-                    mixBlendMode: 'screen',
-                  }}
-                />
+                {photoUrl ? (
+                  <img
+                    src={photoUrl}
+                    alt="Profile picture"
+                    className="w-full h-full object-cover object-top rounded-[44%_44%_36%_36%/32%_32%_24%_24%]"
+                    style={{
+                      border: '2px solid rgba(255, 106, 0, 0.72)',
+                      maskImage:
+                        'linear-gradient(to bottom, black 78%, transparent 100%)',
+                      WebkitMaskImage:
+                        'linear-gradient(to bottom, black 78%, transparent 100%)',
+                    }}
+                  />
+                ) : (
+                  <svg
+                    viewBox="0 0 260 320"
+                    className="w-full h-full overflow-visible"
+                    fill="none"
+                    role="img"
+                    aria-label="Floating profile silhouette placeholder for Apex Dev"
+                  >
+                    <defs>
+                      <linearGradient
+                        id="silhouetteRim"
+                        x1="20%"
+                        y1="0%"
+                        x2="80%"
+                        y2="100%"
+                      >
+                        <stop offset="0%" stopColor="#FF9B54" />
+                        <stop offset="48%" stopColor="#FF6A00" />
+                        <stop offset="100%" stopColor="#FF3B30" />
+                      </linearGradient>
+                      <linearGradient
+                        id="silhouetteFill"
+                        x1="50%"
+                        y1="0%"
+                        x2="50%"
+                        y2="100%"
+                      >
+                        <stop offset="0%" stopColor="#1b1315" stopOpacity="0.96" />
+                        <stop offset="65%" stopColor="#0e0b0d" stopOpacity="0.98" />
+                        <stop offset="100%" stopColor="#070708" stopOpacity="0.88" />
+                      </linearGradient>
+                    </defs>
+
+                    <path
+                      d="M130 34c26 0 46 21 46 48 0 25-15 44-34 50 1 8 5 14 14 18 32 14 58 46 66 96 2 14-6 26-20 30-22 6-46 10-72 10s-50-4-72-10c-14-4-22-16-20-30 8-50 34-82 66-96 9-4 13-10 14-18-19-6-34-25-34-50 0-27 20-48 46-48Z"
+                      fill="url(#silhouetteFill)"
+                      stroke="url(#silhouetteRim)"
+                      strokeWidth="2.4"
+                    />
+                    <path
+                      d="M130 42c21 0 38 17 38 40 0 18-10 34-24 41"
+                      stroke="#FF9B54"
+                      strokeOpacity="0.55"
+                      strokeWidth="1"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M66 244c9-40 28-64 52-76"
+                      stroke="#FF3B30"
+                      strokeOpacity="0.5"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                )}
               </div>
             </div>
 
